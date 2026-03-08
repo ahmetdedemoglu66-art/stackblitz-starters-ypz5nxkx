@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çevrimiçi Tabu</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-alt: #111827;
+            --primary: #3b82f6;
+            --primary-soft: #1d4ed8;
+            --card-blue: #2563eb;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --border: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1e293b, #020617 60%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(15,23,42,1));
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            font-size: 1rem;
+        }
+
+        .pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(148,163,184,0.2);
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, #1f2937, #020617);
+            border-radius: 20px;
+            padding: 18px 16px;
+            border: 1px solid rgba(148,163,184,0.2);
+            box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(15,23,42,0.8);
+            color: var(--text);
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(59,130,246,0.4);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 11px 16px;
+            width: 100%;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+            color: white;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary {
+            background: rgba(15,23,42,0.9);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            width: auto;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .row > * {
+            flex: 1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.8);
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .id-text {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.8rem;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            margin: 16px 0 8px;
+        }
+
+        .list {
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: rgba(15,23,42,0.7);
+            padding: 8px;
+            max-height: 160px;
+            overflow-y: auto;
+        }
+
+        .list-item {
+            padding: 8px 10px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .list-item:nth-child(odd) {
+            background: rgba(15,23,42,0.7);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #22c55e;
+        }
+
+        .team-tag {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+        }
+
+        .team-a {
+            background: rgba(59,130,246,0.15);
+            color: #93c5fd;
+        }
+
+        .team-b {
+            background: rgba(244,63,94,0.15);
+            color: #fecaca;
+        }
+
+        /* Oyun kartı */
+        .game-card {
+            margin-top: 12px;
+            border-radius: 28px;
+            overflow: hidden;
+            background: white;
+            color: #0f172a;
+            box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+        }
+
+        .game-card-top {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            padding: 18px 20px;
+        }
+
+        .game-card-main-word {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .game-card-bottom {
+            padding: 16px 20px 18px;
+        }
+
+        .taboo-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.11em;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .taboo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .taboo-list li {
+            font-size: 1rem;
+            padding: 3px 0;
+            color: #111827;
+        }
+
+        /* Oyun alt butonlar */
+        .game-footer {
+            position: sticky;
+            bottom: 0;
+            padding-top: 16px;
+            background: linear-gradient(180deg, transparent 0%, rgba(15,23,42,1) 40%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+        }
+
+        .btn-pass {
+            background: rgba(15,23,42,0.9);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .timer {
+            font-weight: 600;
+            color: #facc15;
+        }
+
+        .scores {
+            display: flex;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .score-pill {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid var(--border);
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <header>
+        <div class="logo">TABU // ONLINE</div>
+        <div class="pill" id="headerUser">Misafir</div>
+    </header>
+    <main>
+        <!-- GİRİŞ EKRANI -->
+        <section id="screen-login" class="screen active">
+            <div class="card">
+                <h2>İsmini gir</h2>
+                <p class="subtitle">Oyuna katılmadan önce seni nasıl çağıralım?</p>
+                <div class="field">
+                    <label for="inputName">Kullanıcı adı</label>
+                    <input id="inputName" type="text" placeholder="Örn: Rıfkı" maxlength="20">
+                </div>
+                <button class="btn" id="btnLogin">Devam et</button>
+            </div>
+        </section>
+
+        <!-- ANA MENÜ -->
+        <section id="screen-menu" class="screen">
+            <div class="card">
+                <h2>Ana menü</h2>
+                <p class="subtitle">Arkadaş ekle, oda kur veya koda gir.</p>
+
+                <div class="field">
+                    <label>Oyuncu ID'n</label>
+                    <div class="badge">
+                        <span class="dot"></span>
+                        <span class="id-text" id="textUserId">-</span>
+                    </div>
+                </div>
+
+                <div class="section-title">Arkadaş ekle</div>
+                <div class="field row">
+                    <input id="inputFriendId" type="text" placeholder="Arkadaş ID" maxlength="12">
+                    <button class="btn btn-secondary btn-small" id="btnAddFriend">Ekle</button>
+                </div>
+                <div class="list" id="friendsList"></div>
+
+                <div class="section-title">Oda</div>
+                <div class="row">
+                    <button class="btn" id="btnCreateRoom">Oda kur</button>
+                </div>
+
+                <div class="field row mt-8">
+                    <input id="inputRoomCode" type="text" placeholder="6 haneli kod" maxlength="6">
+                    <button class="btn btn-secondary btn-small" id="btnJoinRoom">Koda gir</button>
+                </div>
+
+                <div id="menuError" class="subtitle" style="color:#fca5a5;"></div>
+            </div>
+        </section>
+
+        <!-- LOBİ -->
+        <section id="screen-lobby" class="screen">
+            <div class="card">
+                <h2>Oda lobisi</h2>
+                <p class="subtitle">Oda kodunu paylaş, takımları ayarla, süreyi seç.</p>
+
+                <div class="field">
+                    <label>Oda kodu</label>
+                    <div class="row">
+                        <input id="textRoomCode" type="text" readonly>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="selectTime">Süre (30–180 sn)</label>
+                    <select id="selectTime">
+                        <option value="30">30 saniye</option>
+                        <option value="45">45 saniye</option>
+                        <option value="60" selected>60 saniye</option>
+                        <option value="90">90 saniye</option>
+                        <option value="120">120 saniye</option>
+                        <option value="150">150 saniye</option>
+                        <option value="180">180 saniye</option>
+                    </select>
+                </div>
+
+                <div class="row mt-8">
+                    <div class="field">
+                        <label for="inputTeamA">Takım A adı</label>
+                        <input id="inputTeamA" type="text" value="Takım A">
+                    </div>
+                    <div class="field">
+                        <label for="inputTeamB">Takım B adı</label>
+                        <input id="inputTeamB" type="text" value="Takım B">
+                    </div>
+                </div>
+
+                <div class="section-title">Oyuncular</div>
+                <div class="list" id="playersList"></div>
+
+                <div class="section-title">Takımına katıl</div>
+                <div class="row">
+                    <button class="btn btn-secondary" id="btnJoinA">Takım A</button>
+                    <button class="btn btn-secondary" id="btnJoinB">Takım B</button>
+                </div>
+
+                <div class="section-title">Arkadaş çağır</div>
+                <div class="list" id="inviteList"></div>
+
+                <button class="btn mt-16" id="btnStartGame">Oyunu başlat</button>
+                <button class="btn btn-secondary mt-8" id="btnBackToMenu">Menüye dön</button>
+
+                <div id="lobbyInfo" class="subtitle mt-8"></div>
+            </div>
+        </section>
+
+        <!-- OYUN EKRANI -->
+        <section id="screen-game" class="screen">
+            <div class="top-row">
+                <div class="scores">
+                    <div class="score-pill" id="scoreTeamA">A: 0</div>
+                    <div class="score-pill" id="scoreTeamB">B: 0</div>
+                </div>
+                <div class="timer" id="textTimer">00:00</div>
+            </div>
+
+            <div class="card">
+                <div class="center">
+                    <div class="badge" id="textRound">Tur 1 / 3</div>
+                </div>
+
+                <div class="game-card mt-8">
+                    <div class="game-card-top">
+                        <div class="game-card-main-word" id="mainWord">HAZIR MISIN?</div>
+                    </div>
+                    <div class="game-card-bottom">
+                        <div class="taboo-title">Yasak kelimeler</div>
+                        <ul class="taboo-list" id="tabooList">
+                            <li>Oyuna</li>
+                            <li>Başladığında</li>
+                            <li>Burada</li>
+                            <li>Gözükecek</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="center mt-8 subtitle">
+                    Takımını seç: <span class="team-tag team-a" id="currentTeamLabel">Takım A</span>
+                </div>
+            </div>
+
+            <div class="game-footer">
+                <div class="row">
+                    <button class="btn btn-danger" id="btnTabu">TABU</button>
+                    <button class="btn btn-pass" id="btnPass">PASS</button>
+                    <button class="btn btn-success" id="btnCorrect">DOĞRU</button>
+                </div>
+                <button class="btn btn-secondary mt-8" id="btnNextRound">Sonraki tur / Bitir</button>
+            </div>
+        </section>
+
+        <!-- SONUÇ -->
+        <section id="screen-result" class="screen">
+            <div class="card center">
+                <h2 id="resultTitle">Oyun bitti</h2>
+                <p class="subtitle" id="resultSubtitle"></p>
+
+                <div class="mt-16">
+                    <div class="badge" id="resultScores"></div>
+                </div>
+
+                <button class="btn mt-16" id="btnPlayAgain">Aynı odada tekrar</button>
+                <button class="btn btn-secondary mt-8" id="btnResultToMenu">Ana menü</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    // Basit kelime havuzu (örnek)
+    const WORDS = [
+        { main: 'ARABA', taboo: ['Tekerlek', 'Sürücü', 'Yol', 'Motor', 'Taksi'] },
+        { main: 'OKUL', taboo: ['Öğrenci', 'Öğretmen', 'Sınıf', 'Ders', 'Tahta'] },
+        { main: 'BİLGİSAYAR', taboo: ['Klavye', 'Fare', 'Ekran', 'İnternet', 'Oyun'] },
+        { main: 'DENİZ', taboo: ['Su', 'Plaj', 'Yüzmek', 'Kum', 'Dalga'] },
+        { main: 'MÜZİK', taboo: ['Şarkı', 'Ses', 'Kulaklık', 'Sanatçı', 'Ritim'] },
+        { main: 'KAHVE', taboo: ['Fincan', 'Sabah', 'Sıcak', 'Kafe', 'Uyku'] },
+        { main: 'FUTBOL', taboo: ['Top', 'Gol', 'Maç', 'Stad', 'Hakem'] },
+        { main: 'SİNEMA', taboo: ['Film', 'Perde', 'Bilet', 'Koltuk', 'Patlamış mısır'] }
+    ];
+
+    let currentUserId = null;
+    let currentUserName = null;
+    let currentRoomCode = null;
+    let isRoomOwner = false;
+    let currentTeam = 'A';
+    let scores = { A: 0, B: 0 };
+    let currentRound = 1;
+    let timeLimit = 60;
+    let timeLeft = 60;
+    let timerInterval = null;
+
+    // Ekran yönetimi
+    const screens = {
+        login: document.getElementById('screen-login'),
+        menu: document.getElementById('screen-menu'),
+        lobby: document.getElementById('screen-lobby'),
+        game: document.getElementById('screen-game'),
+        result: document.getElementById('screen-result')
+    };
+
+    function showScreen(name) {
+        Object.values(screens).forEach(s => s.classList.remove('active'));
+        screens[name].classList.add('active');
+    }
+
+    // Element referansları
+    const headerUser = document.getElementById('headerUser');
+    const inputName = document.getElementById('inputName');
+    const btnLogin = document.getElementById('btnLogin');
+
+    const textUserId = document.getElementById('textUserId');
+    const inputFriendId = document.getElementById('inputFriendId');
+    const btnAddFriend = document.getElementById('btnAddFriend');
+    const friendsList = document.getElementById('friendsList');
+    const inviteList = document.getElementById('inviteList');
+
+    const btnCreateRoom = document.getElementById('btnCreateRoom');
+    const inputRoomCode = document.getElementById('inputRoomCode');
+    const btnJoinRoom = document.getElementById('btnJoinRoom');
+    const menuError = document.getElementById('menuError');
+
+    const textRoomCode = document.getElementById('textRoomCode');
+    const selectTime = document.getElementById('selectTime');
+    const inputTeamA = document.getElementById('inputTeamA');
+    const inputTeamB = document.getElementById('inputTeamB');
+    const playersList = document.getElementById('playersList');
+    const btnJoinA = document.getElementById('btnJoinA');
+    const btnJoinB = document.getElementById('btnJoinB');
+    const btnStartGame = document.getElementById('btnStartGame');
+    const btnBackToMenu = document.getElementById('btnBackToMenu');
+    const lobbyInfo = document.getElementById('lobbyInfo');
+
+    const scoreTeamA = document.getElementById('scoreTeamA');
+    const scoreTeamB = document.getElementById('scoreTeamB');
+    const textTimer = document.getElementById('textTimer');
+    const textRound = document.getElementById('textRound');
+    const mainWord = document.getElementById('mainWord');
+    const tabooList = document.getElementById('tabooList');
+    const currentTeamLabel = document.getElementById('currentTeamLabel');
+    const btnTabu = document.getElementById('btnTabu');
+    const btnPass = document.getElementById('btnPass');
+    const btnCorrect = document.getElementById('btnCorrect');
+    const btnNextRound = document.getElementById('btnNextRound');
+
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSubtitle = document.getElementById('resultSubtitle');
+    const resultScores = document.getElementById('resultScores');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnResultToMenu = document.getElementById('btnResultToMenu');
+
+    // Yardımcılar
+    function formatSeconds(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+        textTimer.textContent = formatSeconds(timeLeft);
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = timeLimit;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft -= 1;
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                updateTimerDisplay();
+                clearInterval(timerInterval);
+            } else {
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+
+    function pickRandomWord() {
+        const idx = Math.floor(Math.random() * WORDS.length);
+        const w = WORDS[idx];
+        mainWord.textContent = w.main;
+        tabooList.innerHTML = '';
+        w.taboo.slice(0, 5).forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            tabooList.appendChild(li);
+        });
+    }
+
+    function setTeamLabel(team) {
+        currentTeam = team;
+        currentTeamLabel.textContent = team === 'A' ? 'Takım A' : 'Takım B';
+        currentTeamLabel.className = 'team-tag ' + (team === 'A' ? 'team-a' : 'team-b');
+    }
+
+    function updateScoresUI() {
+        scoreTeamA.textContent = `A: ${scores.A}`;
+        scoreTeamB.textContent = `B: ${scores.B}`;
+    }
+
+    function updateRoundUI() {
+        textRound.textContent = `Tur ${currentRound} / 3`;
+    }
+
+    function renderFriends(list, targetEl, clickableInvite) {
+        targetEl.innerHTML = '';
+        if (!list || list.length === 0) {
+            const div = document.createElement('div');
+            div.className = 'subtitle';
+            div.textContent = 'Henüz arkadaş yok.';
+            targetEl.appendChild(div);
+            return;
+        }
+        list.forEach(f => {
+            const row = document.createElement('div');
+            row.className = 'list-item';
+            const left = document.createElement('div');
+            left.textContent = f.name || f.id;
+            const right = document.createElement('button');
+            right.className = 'btn btn-secondary btn-small';
+            right.textContent = clickableInvite ? 'Çağır' : f.id;
+            if (clickableInvite) {
+                right.onclick = () => {
+                    if (!currentRoomCode) return;
+                    socket.emit('invite_friend_to_room', {
+                        fromUserId: currentUserId,
+                        toUserId: f.id,
+                        roomCode: currentRoomCode
+                    });
+                };
+            }
+            row.appendChild(left);
+            row.appendChild(right);
+            targetEl.appendChild(row);
+        });
+    }
+
+    // Giriş
+    btnLogin.onclick = () => {
+        const name = inputName.value.trim() || 'Misafir';
+        socket.emit('register', { name });
+    };
+
+    socket.on('registered', ({ userId, name }) => {
+        currentUserId = userId;
+        currentUserName = name;
+        headerUser.textContent = name;
+        textUserId.textContent = userId;
+        showScreen('menu');
+    });
+
+    // Arkadaş ekleme
+    btnAddFriend.onclick = () => {
+        const fid = inputFriendId.value.trim().toUpperCase();
+        if (!fid) return;
+        if (!currentUserId) return;
+        socket.emit('add_friend', { userId: currentUserId, friendId: fid });
+        inputFriendId.value = '';
+    };
+
+    socket.on('friends_update', ({ friends }) => {
+        renderFriends(friends, friendsList, false);
+        renderFriends(friends, inviteList, true);
+    });
+
+    socket.on('friends_error', ({ message }) => {
+        alert(message || 'Arkadaş eklenemedi.');
+    });
+
+    // Oda işlemleri
+    btnCreateRoom.onclick = () => {
+        if (!currentUserId) return;
+        socket.emit('create_room', { userId: currentUserId });
+    };
+
+    btnJoinRoom.onclick = () => {
+        if (!currentUserId) return;
+        const code = inputRoomCode.value.trim().toUpperCase();
+        if (!code) return;
+        socket.emit('join_room', { userId: currentUserId, roomCode: code });
+    };
+
+    socket.on('room_error', ({ message }) => {
+        menuError.textContent = message || 'Oda hatası.';
+    });
+
+    socket.on('room_joined', (room) => {
+        currentRoomCode = room.code;
+        isRoomOwner = room.ownerId === currentUserId;
+        textRoomCode.value = room.code;
+        selectTime.value = String(room.timeLimit || 60);
+        inputTeamA.value = room.teamNames?.A || 'Takım A';
+        inputTeamB.value = room.teamNames?.B || 'Takım B';
+        scores = room.scores || { A: 0, B: 0 };
+        currentRound = room.currentRound || 1;
+        updateScoresUI();
+        updateRoundUI();
+        showScreen('lobby');
+        lobbyInfo.textContent = isRoomOwner
+            ? 'Oda sahibisin. Süreyi ve takım isimlerini değiştirebilirsin.'
+            : 'Odaya katıldın. Takımını seç, oyun başlasın.';
+    });
+
+    socket.on('room_update', (room) => {
+        if (room.code !== currentRoomCode) return;
+        scores = room.scores || scores;
+        updateScoresUI();
+        currentRound = room.currentRound || currentRound;
+        updateRoundUI();
+        selectTime.value = String(room.timeLimit || 60);
+        inputTeamA.value = room.teamNames?.A || 'Takım A';
+        inputTeamB.value = room.teamNames?.B || 'Takım B';
+
+        // Oyuncu listesi
+        playersList.innerHTML = '';
+        (room.players || []).forEach(p => {
+            const li = document.createElement('div');
+            li.className = 'list-item';
+            const left = document.createElement('div');
+            left.textContent = p.name || p.id;
+            const tag = document.createElement('span');
+
+            let team = null;
+            if (room.teams?.A?.includes(p.id)) team = 'A';
+            if (room.teams?.B?.includes(p.id)) team = 'B';
+
+            if (team) {
+                tag.className = 'team-tag ' + (team === 'A' ? 'team-a' : 'team-b');
+                tag.textContent = team === 'A'
+                    ? (room.teamNames?.A || 'Takım A')
+                    : (room.teamNames?.B || 'Takım B');
+            } else {
+                tag.className = 'team-tag';
+                tag.textContent = 'Takım yok';
+            }
+
+            li.appendChild(left);
+            li.appendChild(tag);
+            playersList.appendChild(li);
+        });
+
+        // Menülerde de güncel arkadaş listesi davet için
+    });
+
+    btnJoinA.onclick = () => {
+        if (!currentUserId || !currentRoomCode) return;
+        setTeamLabel('A');
+        socket.emit('join_team', {
+            userId: currentUserId,
+            roomCode: currentRoomCode,
+            team: 'A'
+        });
+    };
+
+    btnJoinB.onclick = () => {
+        if (!currentUserId || !currentRoomCode) return;
+        setTeamLabel('B');
+        socket.emit('join_team', {
+            userId: currentUserId,
+            roomCode: currentRoomCode,
+            team: 'B'
+        });
+    };
+
+    // Oda ayarları (süre + takım adları) sadece oda sahibi
+    function pushRoomSettings() {
+        if (!isRoomOwner || !currentRoomCode || !currentUserId) return;
+        const t = parseInt(selectTime.value || '60', 10);
+        socket.emit('update_room_settings', {
+            userId: currentUserId,
+            roomCode: currentRoomCode,
+            teamNames: {
+                A: inputTeamA.value || 'Takım A',
+                B: inputTeamB.value || 'Takım B'
+            },
+            timeLimit: t
+        });
+    }
+
+    selectTime.onchange = pushRoomSettings;
+    inputTeamA.onblur = pushRoomSettings;
+    inputTeamB.onblur = pushRoomSettings;
+
+    // Arkadaş daveti al
+    socket.on('room_invitation', ({ fromUserId, fromName, roomCode }) => {
+        const ok = confirm(`${fromName} seni odaya çağırdı (${roomCode}). Katılmak ister misin?`);
+        if (ok && currentUserId) {
+            socket.emit('accept_invitation', { userId: currentUserId, roomCode });
+        }
+    });
+
+    // Oyunu başlat
+    btnStartGame.onclick = () => {
+        if (!isRoomOwner || !currentRoomCode || !currentUserId) return;
+        pushRoomSettings();
+        socket.emit('start_game', { userId: currentUserId, roomCode: currentRoomCode });
+    };
+
+    socket.on('game_started', ({ timeLimit: t, currentRound: r }) => {
+        timeLimit = t || 60;
+        currentRound = r || 1;
+        scores = { A: 0, B: 0 };
+        updateScoresUI();
+        updateRoundUI();
+        pickRandomWord();
+        setTeamLabel('A');
+        startTimer();
+        showScreen('game');
+    });
+
+    // Skor
+    btnCorrect.onclick = () => {
+        scores[currentTeam] += 1;
+        updateScoresUI();
+        if (currentUserId && currentRoomCode) {
+            socket.emit('update_score', {
+                userId: currentUserId,
+                roomCode: currentRoomCode,
+                team: currentTeam,
+                delta: 1
+            });
+        }
+        pickRandomWord();
+    };
+
+    btnTabu.onclick = () => {
+        scores[currentTeam] -= 1;
+        updateScoresUI();
+        if (currentUserId && currentRoomCode) {
+            socket.emit('update_score', {
+                userId: currentUserId,
+                roomCode: currentRoomCode,
+                team: currentTeam,
+                delta: -1
+            });
+        }
+        pickRandomWord();
+    };
+
+    btnPass.onclick = () => {
+        pickRandomWord();
+    };
+
+    // Tur geçişi / oyun bitişi
+    btnNextRound.onclick = () => {
+        if (!isRoomOwner || !currentRoomCode || !currentUserId) return;
+        socket.emit('next_round', { userId: currentUserId, roomCode: currentRoomCode });
+    };
+
+    socket.on('round_changed', ({ currentRound: r, timeLimit: t }) => {
+        currentRound = r || currentRound;
+        timeLimit = t || timeLimit;
+        updateRoundUI();
+        pickRandomWord();
+        startTimer();
+    });
+
+    socket.on('game_over', ({ scores: s, winnerTeam, teamNames }) => {
+        scores = s || scores;
+        updateScoresUI();
+        clearInterval(timerInterval);
+
+        let title = 'Oyun bitti';
+        let sub = '';
+        if (winnerTeam === 'A' || winnerTeam === 'B') {
+            const teamName =
+                winnerTeam === 'A'
+                    ? (teamNames?.A || 'Takım A')
+                    : (teamNames?.B || 'Takım B');
+            title = 'Kazanan takım: ' + teamName;
+            sub = 'Tebrikler!';
+        } else {
+            title = 'Berabere!';
+            sub = 'Skorlar eşit.';
+        }
+        resultTitle.textContent = title;
+        resultSubtitle.textContent = sub;
+        resultScores.textContent = `A: ${scores.A} | B: ${scores.B}`;
+
+        showScreen('result');
+    });
+
+    // Diğer butonlar
+    btnBackToMenu.onclick = () => {
+        showScreen('menu');
+    };
+
+    btnPlayAgain.onclick = () => {
+        if (!isRoomOwner || !currentRoomCode || !currentUserId) {
+            // Oda sahibi değilse sadece lobiye dönsün
+            showScreen('lobby');
+            return;
+        }
+        // Oda sahibi tekrar start_game diyerek yeni oyun başlatabilir
+        showScreen('lobby');
+    };
+
+    btnResultToMenu.onclick = () => {
+        showScreen('menu');
+    };
+</script>
+</body>
+</html>
+
